@@ -9,37 +9,27 @@ from langchain.tools import tool
 from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 from langchain_tavily import TavilySearch
+from tavily import TavilyClient
+tavily =TavilyClient()
 
-
-class Source(BaseModel):
-    """Schema for a source used by the agent"""
-
-    url: str = Field(description="The URL of the source")
-
-
-class AgentResponse(BaseModel):
-    """Schema for agent response with answer and sources"""
-
-    answer: str = Field(description="Thr agent's answer to the query")
-    sources: List[Source] = Field(
-        default_factory=list, description="List of sources used to generate the answer"
-    )
-
-
-llm = ChatOpenAI(model="gpt-6.2-sol")
-tools = [TavilySearch()]
-agent = create_agent(model=llm, tools=tools, response_format=AgentResponse)
-
-
+@tool
+def search(query:str)->str:
+    """
+    Tool that searches over internet
+    Args:
+        query: The query to search for
+    Returns:
+        the search result
+    """
+    print(f"searching for {query}")
+    return tavily.search(query)
+llm=ChatOpenAI( model="gpt-4o-mini")
+tools=[search]
+agent=create_agent(model=llm,tools=tools)
 def main():
     print("Hello from langchain-course!")
-    result = agent.invoke(
-        {
-            "messages": HumanMessage(
-                content="search for 3 job postings for an ai engineer using langchain in the bay area on linkedin and list their details?"
-            )
-        }
-    )
+   # result =agent.invoke({"messages":HumanMessage(content="What is the weather in tokoyo")})
+    result =agent.invoke({"messages":HumanMessage(content="Search for 3 job posts for an AI engineer using Langchain in India linkedin and list their details")})
     print(result)
 
 
