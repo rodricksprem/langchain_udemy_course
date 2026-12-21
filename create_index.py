@@ -13,7 +13,7 @@ if __name__ == "__main__":
         print(f"Index '{index_name}' found, deleting...")
         pc.delete_index(index_name)
 
-    pc.create_index(
+    pc.ids(
         name=index_name,
         vector_type="dense",
         dimension=1536,  # OpenAIEmbeddings default (text-embedding-3-small)
